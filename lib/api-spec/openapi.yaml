@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Wedding App API for Oran & Kayleigh
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: photos
+    description: Photo feed
+  - name: songs
+    description: Song requests
+  - name: guestbook
+    description: Guest notebook/guestbook
+  - name: admin
+    description: Admin dashboard
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,257 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/verify:
+    post:
+      operationId: verifyPasscode
+      tags: [auth]
+      summary: Verify guest or admin passcode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPasscodeBody"
+      responses:
+        "200":
+          description: Passcode verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResult"
+        "401":
+          description: Invalid passcode
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /photos:
+    get:
+      operationId: listPhotos
+      tags: [photos]
+      summary: List all photos
+      responses:
+        "200":
+          description: List of photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Photo"
+    post:
+      operationId: createPhoto
+      tags: [photos]
+      summary: Upload a photo post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePhotoBody"
+      responses:
+        "201":
+          description: Photo created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+
+  /photos/{id}:
+    delete:
+      operationId: deletePhoto
+      tags: [photos]
+      summary: Delete a photo (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /songs:
+    get:
+      operationId: listSongs
+      tags: [songs]
+      summary: List all song requests
+      responses:
+        "200":
+          description: List of song requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SongRequest"
+    post:
+      operationId: createSongRequest
+      tags: [songs]
+      summary: Submit a song request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSongRequestBody"
+      responses:
+        "201":
+          description: Song request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongRequest"
+
+  /songs/{id}/upvote:
+    post:
+      operationId: upvoteSong
+      tags: [songs]
+      summary: Upvote/heart a song request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpvoteBody"
+      responses:
+        "200":
+          description: Upvoted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongRequest"
+
+  /songs/{id}/unvote:
+    post:
+      operationId: unvoteSong
+      tags: [songs]
+      summary: Remove upvote from a song request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpvoteBody"
+      responses:
+        "200":
+          description: Unvoted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongRequest"
+
+  /guestbook:
+    get:
+      operationId: listGuestbookEntries
+      tags: [guestbook]
+      summary: List guestbook entries (admin sees all, guests see only their own)
+      parameters:
+        - name: guestName
+          in: query
+          schema:
+            type: string
+        - name: isAdmin
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Guestbook entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuestbookEntry"
+    post:
+      operationId: createGuestbookEntry
+      tags: [guestbook]
+      summary: Create or update a guestbook entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGuestbookEntryBody"
+      responses:
+        "201":
+          description: Guestbook entry saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestbookEntry"
+
+  /guestbook/{id}:
+    put:
+      operationId: updateGuestbookEntry
+      tags: [guestbook]
+      summary: Update own guestbook entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGuestbookEntryBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestbookEntry"
+
+  /admin/settings:
+    get:
+      operationId: getAdminSettings
+      tags: [admin]
+      summary: Get admin settings
+      responses:
+        "200":
+          description: Admin settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettings"
+    put:
+      operationId: updateAdminSettings
+      tags: [admin]
+      summary: Update admin settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAdminSettingsBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettings"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +293,181 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    VerifyPasscodeBody:
+      type: object
+      properties:
+        passcode:
+          type: string
+      required:
+        - passcode
+
+    AuthResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        role:
+          type: string
+          enum: [guest, admin]
+      required:
+        - valid
+        - role
+
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+        guestName:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - guestName
+        - imageUrl
+        - createdAt
+
+    CreatePhotoBody:
+      type: object
+      properties:
+        guestName:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+      required:
+        - guestName
+        - imageUrl
+
+    SongRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        guestName:
+          type: string
+        trackName:
+          type: string
+        artistName:
+          type: string
+        albumName:
+          type: string
+        albumArt:
+          type: string
+        previewUrl:
+          type: string
+        upvotes:
+          type: integer
+        upvotedBy:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - guestName
+        - trackName
+        - artistName
+        - upvotes
+        - upvotedBy
+        - createdAt
+
+    CreateSongRequestBody:
+      type: object
+      properties:
+        guestName:
+          type: string
+        trackName:
+          type: string
+        artistName:
+          type: string
+        albumName:
+          type: string
+        albumArt:
+          type: string
+        previewUrl:
+          type: string
+      required:
+        - guestName
+        - trackName
+        - artistName
+
+    UpvoteBody:
+      type: object
+      properties:
+        guestName:
+          type: string
+      required:
+        - guestName
+
+    GuestbookEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        guestName:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - guestName
+        - message
+        - createdAt
+
+    CreateGuestbookEntryBody:
+      type: object
+      properties:
+        guestName:
+          type: string
+        message:
+          type: string
+      required:
+        - guestName
+        - message
+
+    UpdateGuestbookEntryBody:
+      type: object
+      properties:
+        message:
+          type: string
+        guestName:
+          type: string
+      required:
+        - message
+        - guestName
+
+    AdminSettings:
+      type: object
+      properties:
+        songRequestsEnabled:
+          type: boolean
+      required:
+        - songRequestsEnabled
+
+    UpdateAdminSettingsBody:
+      type: object
+      properties:
+        songRequestsEnabled:
+          type: boolean
+      required:
+        - songRequestsEnabled
