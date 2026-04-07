@@ -8,6 +8,20 @@
 import * as zod from "zod";
 
 /**
+ * Helpers: accept either a JS Date (from Postgres) or an ISO string, and
+ * nullable optional strings (Postgres returns null for optional text columns).
+ */
+const dateString = zod.union([
+  zod.string(),
+  zod.date().transform((d) => d.toISOString()),
+]);
+const nullishString = zod.string().nullish().transform((v) => v ?? undefined);
+const nullishDateString = zod
+  .union([zod.string(), zod.date().transform((d) => d.toISOString())])
+  .nullish()
+  .transform((v) => v ?? undefined);
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -32,9 +46,9 @@ export const VerifyPasscodeResponse = zod.object({
 export const ListPhotosResponseItem = zod.object({
   id: zod.number(),
   guestName: zod.string(),
-  description: zod.string().optional(),
+  description: nullishString,
   imageUrl: zod.string(),
-  createdAt: zod.string(),
+  createdAt: dateString,
 });
 export const ListPhotosResponse = zod.array(ListPhotosResponseItem);
 
@@ -62,12 +76,12 @@ export const ListSongsResponseItem = zod.object({
   guestName: zod.string(),
   trackName: zod.string(),
   artistName: zod.string(),
-  albumName: zod.string().optional(),
-  albumArt: zod.string().optional(),
-  previewUrl: zod.string().optional(),
+  albumName: nullishString,
+  albumArt: nullishString,
+  previewUrl: nullishString,
   upvotes: zod.number(),
   upvotedBy: zod.array(zod.string()),
-  createdAt: zod.string(),
+  createdAt: dateString,
 });
 export const ListSongsResponse = zod.array(ListSongsResponseItem);
 
@@ -99,12 +113,12 @@ export const UpvoteSongResponse = zod.object({
   guestName: zod.string(),
   trackName: zod.string(),
   artistName: zod.string(),
-  albumName: zod.string().optional(),
-  albumArt: zod.string().optional(),
-  previewUrl: zod.string().optional(),
+  albumName: nullishString,
+  albumArt: nullishString,
+  previewUrl: nullishString,
   upvotes: zod.number(),
   upvotedBy: zod.array(zod.string()),
-  createdAt: zod.string(),
+  createdAt: dateString,
 });
 
 /**
@@ -123,12 +137,12 @@ export const UnvoteSongResponse = zod.object({
   guestName: zod.string(),
   trackName: zod.string(),
   artistName: zod.string(),
-  albumName: zod.string().optional(),
-  albumArt: zod.string().optional(),
-  previewUrl: zod.string().optional(),
+  albumName: nullishString,
+  albumArt: nullishString,
+  previewUrl: nullishString,
   upvotes: zod.number(),
   upvotedBy: zod.array(zod.string()),
-  createdAt: zod.string(),
+  createdAt: dateString,
 });
 
 /**
@@ -143,8 +157,8 @@ export const ListGuestbookEntriesResponseItem = zod.object({
   id: zod.number(),
   guestName: zod.string(),
   message: zod.string(),
-  createdAt: zod.string(),
-  updatedAt: zod.string().optional(),
+  createdAt: dateString,
+  updatedAt: nullishDateString,
 });
 export const ListGuestbookEntriesResponse = zod.array(
   ListGuestbookEntriesResponseItem,
@@ -174,8 +188,8 @@ export const UpdateGuestbookEntryResponse = zod.object({
   id: zod.number(),
   guestName: zod.string(),
   message: zod.string(),
-  createdAt: zod.string(),
-  updatedAt: zod.string().optional(),
+  createdAt: dateString,
+  updatedAt: nullishDateString,
 });
 
 /**

@@ -76,9 +76,9 @@ export default function Notebook() {
         </p>
       </div>
 
-      <Card className="border-primary/20 bg-[#fdfbf7] shadow-xl relative overflow-hidden">
-        {/* Notebook paper lines effect */}
-        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, rgba(201,168,76,0.1) 31px, rgba(201,168,76,0.1) 32px)', backgroundPositionY: '40px' }} />
+      <Card className="border-border bg-card shadow-sm relative overflow-hidden">
+        {/* Notebook ruled-line effect */}
+        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, rgba(20,16,10,0.05) 31px, rgba(20,16,10,0.05) 32px)', backgroundPositionY: '40px' }} />
         
         <CardContent className="p-8 md:p-12 relative z-10">
           <h3 className="font-serif text-2xl mb-8 text-foreground/80">Dear Oran & Kayleigh,</h3>
@@ -90,12 +90,12 @@ export default function Notebook() {
             className="min-h-[300px] bg-transparent border-0 focus-visible:ring-0 text-xl font-serif leading-[32px] p-0 resize-none text-foreground placeholder:text-muted-foreground/40"
           />
           
-          <div className="mt-8 flex justify-between items-center border-t border-primary/10 pt-6">
-            <span className="font-serif text-xl text-primary/80">Love, {guestName}</span>
+          <div className="mt-8 flex justify-between items-center border-t border-border pt-6">
+            <span className="font-serif text-xl text-foreground/60">Love, {guestName}</span>
             <Button 
               onClick={handleSave} 
               disabled={isSaving || !message.trim() || message === existingEntry?.message}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-serif px-8"
+              className="bg-primary text-primary-foreground font-sans px-8 tracking-wide"
             >
               {isSaving ? "Saving..." : existingEntry ? "Update Message" : "Seal Message"}
             </Button>
